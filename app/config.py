@@ -1,9 +1,13 @@
 from abc import ABC, abstractmethod
 from decimal import Decimal
 from pathlib import Path
+from typing import Annotated
 
 import yaml
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, Field, ValidationError, ValidationInfo, field_validator
+
+Positive = Annotated[Decimal, Field(gt=0)]
+NotNegative = Annotated[Decimal, Field(ge=0)]  # setup fees can be £0
 
 
 class ConfigError(Exception):
@@ -13,8 +17,8 @@ class ConfigError(Exception):
 class Material(BaseModel):
     code: str
     name: str
-    price_per_m2: Decimal
-    handling_factor: Decimal
+    price_per_m2: Positive
+    handling_factor: Positive
     colours: list[str]
 
 
@@ -23,26 +27,26 @@ class MaterialsFile(BaseModel):
 
 
 class ProductionFile(BaseModel):
-    machine_rate_per_hour: Decimal
-    labour_rate_per_hour: Decimal
-    setup_minutes_per_distinct_swatch: Decimal
-    cutting_seconds_per_swatch: Decimal
-    finishing_seconds_per_swatch: Decimal
-    assembly_minutes_per_book: Decimal
-    quality_check_minutes_per_book: Decimal
-    sorting_minutes_per_extra_material: Decimal
+    machine_rate_per_hour: Positive
+    labour_rate_per_hour: Positive
+    setup_minutes_per_distinct_swatch: Positive
+    cutting_seconds_per_swatch: Positive
+    finishing_seconds_per_swatch: Positive
+    assembly_minutes_per_book: Positive
+    quality_check_minutes_per_book: Positive
+    sorting_minutes_per_extra_material: Positive
 
 
 class Cover(BaseModel):
     name: str
-    setup: Decimal
-    per_book: Decimal
+    setup: NotNegative
+    per_book: Positive
 
 
 class Labels(BaseModel):
     name: str
-    setup: Decimal
-    per_swatch: Decimal
+    setup: NotNegative
+    per_swatch: Positive
 
 
 class ExtrasFile(BaseModel):
@@ -51,12 +55,19 @@ class ExtrasFile(BaseModel):
 
 
 class CommercialFile(BaseModel):
-    margin_percent: Decimal
-    rush_surcharge_percent: Decimal
+    margin_percent: Annotated[Decimal, Field(ge=0, lt=100)]
+    rush_surcharge_percent: NotNegative
     standard_lead_time_days: int
     minimum_lead_time_days: int
     quote_valid_days: int
-    shipping: dict[str, Decimal]
+    shipping: dict[str, Positive]
+
+    @field_validator("minimum_lead_time_days")
+    @classmethod
+    def _not_longer_than_standard(cls, days: int, info: ValidationInfo) -> int:
+        if days > info.data.get("standard_lead_time_days", days):
+            raise ValueError("can't be longer than standard_lead_time_days")
+        return days
 
 
 class RulesFile(BaseModel):
@@ -109,5 +120,9 @@ class YamlConfigRepository(ConfigRepository):
         try:
             data = yaml.safe_load((self.folder / name).read_text(encoding="utf-8"))
             return model.model_validate(data)
-        except (OSError, yaml.YAMLError, ValidationError) as e:
+        except ValidationError as e:
+            error = e.errors()[0]
+            field = ".".join(str(part) for part in error["loc"])
+            raise ConfigError(f"{name}: {field}: {error['msg']}") from e
+        except (OSError, yaml.YAMLError) as e:
             raise ConfigError(f"{name}: {e}") from e

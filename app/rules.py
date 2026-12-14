@@ -38,6 +38,17 @@ class ColoursBelongToMaterial(Rule):
         return None
 
 
+class NoColourTwice(Rule):
+    def check(self, order, config, today):
+        for choice in order.materials:
+            twice = sorted({c for c in choice.colours if choice.colours.count(c) > 1})
+            if twice:
+                material = config.material(choice.code)
+                name = material.name if material else choice.code
+                return f"{', '.join(twice)} is chosen more than once for {name}."
+        return None
+
+
 class SwatchesPerBookLimit(Rule):
     def check(self, order, config, today):
         limit = config.rules.max_swatches_per_book
@@ -87,6 +98,7 @@ RULES: list[Rule] = [
     MaterialsAndColoursChosen(),
     NoMaterialTwice(),
     ColoursBelongToMaterial(),
+    NoColourTwice(),
     SwatchesPerBookLimit(),
     BooksInRange(),
     SwatchSizeAllowed(),

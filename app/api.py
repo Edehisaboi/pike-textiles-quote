@@ -1,6 +1,6 @@
 from datetime import date
+from itertools import count
 from pathlib import Path
-from uuid import uuid4
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse
@@ -14,6 +14,8 @@ from .rules import check_order
 STATIC_DIR = Path(__file__).parent / "static"
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
 router = APIRouter()
+# shortcut: numbering restarts at 0001 when the app restarts; store the last number once quotes are saved.
+quote_numbers = count(1)
 
 
 def get_config(request: Request) -> PikeConfig:
@@ -25,8 +27,8 @@ def get_today() -> date:
 
 
 @router.get("/", response_class=HTMLResponse)
-def quote_screen(request: Request):
-    reference = uuid4().hex[:8]
+def quote_screen(request: Request, today: date = Depends(get_today)):
+    reference = f"Q-{today.year}-{next(quote_numbers):04d}"
     return templates.TemplateResponse(request, "index.html", {"reference": reference})
 
 
