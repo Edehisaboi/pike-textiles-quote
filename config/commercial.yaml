@@ -1,0 +1,15 @@
+# Margin is a share of the selling price.
+margin_percent: 35
+
+# Added when the books are needed sooner than the standard lead time.
+rush_surcharge_percent: 15
+
+standard_lead_time_days: 28
+minimum_lead_time_days: 10   # sooner is rejected
+
+quote_valid_days: 30
+
+# Flat fee per order in £, by delivery region. The first is the default.
+shipping:
+  UK: 15.00
+  Outside UK: 30.00

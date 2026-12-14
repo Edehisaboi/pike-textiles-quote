@@ -1,0 +1,12 @@
+# Run
+fastapi==0.115.12
+uvicorn==0.35.0
+jinja2==3.1.6
+pyyaml==6.0.2
+pydantic==2.11.7
+
+# Test and build
+pytest
+httpx
+pytest-playwright
+pyinstaller

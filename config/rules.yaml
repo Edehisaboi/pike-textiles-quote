@@ -1,0 +1,6 @@
+max_swatches_per_book: 40
+min_books: 10
+max_books: 2000
+
+# Side of a square swatch, in cm.
+swatch_sizes_cm: [10, 15, 20]

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pike Textiles | New quote</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <h1>Pike Textiles <span class="divider">|</span> New quote</h1>
+  <p class="ref">Quote ref: <span id="reference">{{ reference }}</span></p>
+</header>
+
+<main class="layout">
+  <form id="order-form" class="order" autocomplete="off" onsubmit="return false">
+    <section>
+      <h2>1. Customer</h2>
+      <div class="row">
+        <label class="field">Customer name
+          <input id="customer-name" type="text" maxlength="200">
+        </label>
+        <label class="field">Notes
+          <input id="notes" type="text" maxlength="2000">
+        </label>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Materials and colours</h2>
+      <div class="row material-picker">
+        <label class="visually-hidden" for="material-select">Material</label>
+        <select id="material-select"></select>
+        <button type="button" id="add-material" class="btn">+ Add</button>
+        <p id="swatch-counter" class="counter"></p>
+      </div>
+      <div id="material-cards"></div>
+    </section>
+
+    <section>
+      <h2>3. Order details</h2>
+      <div class="row">
+        <label class="field narrow">Number of books
+          <input id="books" type="number" inputmode="numeric" step="1">
+        </label>
+        <fieldset class="field">
+          <legend>Swatch size</legend>
+          <div id="swatch-sizes" class="radios"></div>
+        </fieldset>
+        <label class="field">Date required
+          <input id="date-required" type="date">
+          <small id="lead-time-hint" class="hint"></small>
+        </label>
+      </div>
+    </section>
+
+    <section>
+      <h2>4. Finish and delivery</h2>
+      <div class="row">
+        <fieldset class="field">
+          <legend>Cover</legend>
+          <div id="covers" class="radios"></div>
+        </fieldset>
+        <fieldset class="field">
+          <legend>Labels</legend>
+          <label><input id="custom-labels" type="checkbox"> <span id="labels-name"></span></label>
+        </fieldset>
+        <fieldset class="field">
+          <legend>Delivery</legend>
+          <div id="delivery" class="radios"></div>
+        </fieldset>
+      </div>
+    </section>
+
+    <button type="button" id="clear-form" class="btn plain">Clear form</button>
+  </form>
+
+  <aside class="panel" aria-live="polite">
+    <h2>Proposed quote</h2>
+    <div id="quote-panel"><p class="muted">Loading…</p></div>
+    <button type="button" id="print-quote" class="btn" disabled>Print quote</button>
+  </aside>
+</main>
+
+<script src="{{ url_for('static', path='app.js') }}"></script>
+</body>
+</html>

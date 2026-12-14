@@ -1,0 +1,14 @@
+# Covers: choose one; the first is the default. Amounts in £.
+covers:
+  - name: Standard cover and binding
+    setup: 0.00
+    per_book: 1.80
+  - name: Printed cover and binding
+    setup: 60.00
+    per_book: 3.00
+
+# Optional, charged per swatch cut.
+labels:
+  name: Custom labels
+  setup: 25.00
+  per_swatch: 0.05

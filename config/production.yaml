@@ -1,0 +1,15 @@
+# Rates in £ per hour.
+machine_rate_per_hour: 30.00
+labour_rate_per_hour: 18.00
+
+# Once per distinct swatch, by the machine and by a person.
+setup_minutes_per_distinct_swatch: 10
+
+# Per swatch cut, multiplied by the material's handling factor.
+cutting_seconds_per_swatch: 15     # machine
+finishing_seconds_per_swatch: 30   # person
+
+# Per book, by a person.
+assembly_minutes_per_book: 6
+quality_check_minutes_per_book: 1
+sorting_minutes_per_extra_material: 1   # for each material after the first

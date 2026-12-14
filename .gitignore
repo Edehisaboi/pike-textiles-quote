@@ -1,0 +1,25 @@
+# IDE-specific files
+.idea/
+
+# Python virtual environment
+.venv/
+
+# IDE workflow and evaluation files
+.jbeval/
+
+# Compiled Python files and caches
+__pycache__/
+*.pyc
+
+# Log files
+*.log
+
+# Built executables
+PikeQuote.exe
+
+# Uncomment to ignore configuration files if not needed in version control
+# *.yaml
+
+# Frontend build artifacts
+app/static/*.css.map
+app/static/*.js.map
