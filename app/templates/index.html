@@ -9,7 +9,7 @@
 <body>
 <header class="topbar">
   <h1>Pike Textiles <span class="divider">|</span> New quote</h1>
-  <p class="ref">Quote ref: <span id="reference">{{ reference }}</span></p>
+  <p class="ref" id="reference-line" hidden>Quote ref: <span id="reference">{{ reference }}</span></p>
 </header>
 
 <main class="layout">
@@ -43,7 +43,7 @@
         <label class="field narrow">Number of books
           <input id="books" type="number" inputmode="numeric" step="1">
         </label>
-        <fieldset class="field">
+        <fieldset class="field sizes">
           <legend>Swatch size</legend>
           <div id="swatch-sizes" class="radios"></div>
         </fieldset>
@@ -77,8 +77,9 @@
 
   <aside class="panel" aria-live="polite">
     <h2>Proposed quote</h2>
+    <div id="order-details" class="print-only"></div>
     <div id="quote-panel"><p class="muted">Loading…</p></div>
-    <button type="button" id="print-quote" class="btn" disabled>Print quote</button>
+    <button type="button" id="print-quote" class="btn" hidden>Print quote</button>
   </aside>
 </main>
 

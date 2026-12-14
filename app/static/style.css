@@ -41,6 +41,8 @@ fieldset.field { border: 0; padding: 0; margin: 0; }
 legend { padding: 0; margin-bottom: 0.3rem; }
 .radios { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; color: var(--ink); }
 .radios label, fieldset label { white-space: nowrap; color: var(--ink); }
+.sizes { flex: 0 0 auto; }
+.sizes .radios { flex-wrap: nowrap; }
 
 input[type=text], input[type=number], input[type=date], select {
   font: inherit; color: var(--ink); padding: 0.5rem 0.6rem;
@@ -98,11 +100,14 @@ input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px s
 .total p { margin: 0.2rem 0; font-size: 1.15rem; font-weight: 600; }
 
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.print-only { display: none; }
 
-/* Print the reference, customer and quote; hide the rest of the form. */
+/* Print the reference, the order details and the quote; hide the form. */
 @media print {
   body { background: #fff; }
-  .order section:not(:first-child), #clear-form, #print-quote { display: none; }
+  .order, #print-quote { display: none; }
   .layout { display: block; padding: 0; }
   .panel { position: static; border: 0; padding: 0; max-width: 32rem; }
+  .print-only { display: block; margin-bottom: 1rem; }
+  .print-only p { margin: 0.2rem 0; }
 }

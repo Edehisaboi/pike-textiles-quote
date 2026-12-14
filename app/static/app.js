@@ -110,19 +110,28 @@ function recalculate() {
   timer = setTimeout(sendOrder, 150);
 }
 
+// Until these are filled in, the order isn't ready to check, so no red errors yet.
+function isComplete(order) {
+  return order.materials.some((m) => m.colours.length) && order.books !== null
+    && order.swatch_size_cm !== null && order.date_required !== null;
+}
+
 async function sendOrder() {
   const mine = ++requestNumber;
+  const order = readOrder();
+  if (!isComplete(order)) return showWaiting();
   try {
     const res = await fetch("/api/quote", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(readOrder()),
+      body: JSON.stringify(order),
     });
     const body = await res.json();
     if (mine !== requestNumber) return; // a newer change has been sent since
-    body.ok ? showQuote(body.quote) : showErrors(body.errors ?? ["Something went wrong."]);
+    if (!res.ok) return showErrors([body.detail ?? "Something went wrong."]);
+    body.ok ? showQuote(body.quote, order) : showErrors(body.errors);
   } catch {
-    showErrors(["Cannot reach the quote server. Is PikeQuote still running?"]);
+    if (mine === requestNumber) showErrors(["Cannot reach the quote server. Is PikeQuote still running?"]);
   }
 }
 
@@ -132,7 +141,7 @@ function row(label, value, cls = "") {
   return tr;
 }
 
-function showQuote(q) {
+function showQuote(q, order) {
   const panel = $("quote-panel");
   panel.replaceChildren(
     el("p", { class: "status ok" }, "This order can be made"),
@@ -156,7 +165,30 @@ function showQuote(q) {
     el("p", {}, `Price per book: ${money(q.price_per_book)}`),
   );
   panel.append(costs, total, el("p", { class: "muted" }, `Valid until ${longDate(q.valid_until)}`));
-  $("print-quote").disabled = false;
+  showOrderDetails(order);
+  setQuoteReady(true);
+}
+
+// Printed above the price breakdown; the form itself is hidden when printing.
+function showOrderDetails(order) {
+  const materials = chosen.map((m) => `${m.name}: ${m.colours.filter((c) => m.picked.has(c)).join(", ")}`);
+  $("order-details").replaceChildren(
+    el("p", {}, `Customer: ${order.customer_name || "-"}`),
+    ...materials.map((line) => el("p", {}, line)),
+    el("p", {}, `Books: ${order.books}`),
+    el("p", {}, `Swatch size: ${order.swatch_size_cm} x ${order.swatch_size_cm} cm`),
+    el("p", {}, `Date required: ${longDate(order.date_required)}`),
+  );
+}
+
+function setQuoteReady(ready) {
+  $("reference-line").hidden = !ready;
+  $("print-quote").hidden = !ready;
+}
+
+function showWaiting() {
+  $("quote-panel").replaceChildren(el("p", { class: "muted" }, "Fill in the order to see a quote."));
+  setQuoteReady(false);
 }
 
 function showErrors(errors) {
@@ -167,7 +199,7 @@ function showErrors(errors) {
     list,
     el("p", { class: "muted" }, "No price is shown until these are fixed."),
   );
-  $("print-quote").disabled = true;
+  setQuoteReady(false);
 }
 
 $("add-material").onclick = addMaterial;
