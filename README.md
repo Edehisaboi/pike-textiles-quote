@@ -6,8 +6,10 @@ against Pike's rules, and it shows a proposed quote with a full cost breakdown.
 
 ## Run it
 
-1. Double-click `PikeQuote.exe`. No Python or installation is needed. Keep it next to the
-   `config` folder, which holds every price, rate and rule.
+1. Download `PikeQuote_Windows.zip` from the
+   [latest release](https://github.com/Edehisaboi/pike-textiles-quote/releases/latest)
+   and extract it. Double-click `PikeQuote.exe` inside. No Python or installation is
+   needed. Keep it next to the `config` folder, which holds every price, rate and rule.
 2. The quote screen opens in your browser at **http://localhost:8000**. If that port is in
    use, the tool picks the next free one and the console window shows which.
 3. Close the console window to stop the tool.
