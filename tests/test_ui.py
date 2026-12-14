@@ -27,6 +27,9 @@ def server_url():
 
 def test_example_1_on_screen_then_a_broken_rule(page, server_url):
     page.goto(server_url)
+    page.get_by_text("Fill in the order to see a quote.").wait_for()
+    assert page.locator("#reference-line").is_hidden()
+    assert page.locator("#print-quote").is_hidden()
     page.fill("#customer-name", "Oakbridge Furniture")
 
     page.select_option("#material-select", label="Wool")
@@ -49,9 +52,11 @@ def test_example_1_on_screen_then_a_broken_rule(page, server_url):
     assert "Price per book: £30.27" in panel.inner_text()
     assert "Valid until 13 January 2027" in panel.inner_text()
     assert page.locator("#swatch-counter").inner_text() == "Swatches per book: 17 / 40"
+    assert page.locator("#reference-line").inner_text().startswith("Quote ref: Q-2026-")
+    assert page.locator("#print-quote").is_visible()
 
     page.fill("#books", "9")
     page.get_by_text("9 books ordered. The minimum is 10.").wait_for()
     assert "This order cannot be quoted yet" in panel.inner_text()
     assert "£" not in panel.inner_text()
-    assert page.locator("#print-quote").is_disabled()
+    assert page.locator("#print-quote").is_hidden()
